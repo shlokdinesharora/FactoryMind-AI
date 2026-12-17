@@ -1,0 +1,377 @@
+<div class="app-shell" [class.chat-view]="view() === 'chat'">
+  <header class="topbar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); view.set('chat')">Factory<span>Mind</span> AI</a>
+    <nav class="navigation" aria-label="Main navigation">
+      <button type="button" [class.active]="view() === 'chat'" (click)="view.set('chat')">Chat</button>
+      <button type="button" [class.active]="view() === 'documents' || view() === 'recycle'" (click)="view.set('documents')">Documents</button>
+      <button type="button" [class.active]="view() === 'results'" (click)="openResults()">Results</button>
+    </nav>
+    <div class="connection" [class.offline]="connected() === false"><span></span>{{ connected() === null ? 'Connecting' : connected() ? 'Local workspace' : 'Backend offline' }}</div>
+  </header>
+
+  @if (connected() === false) {
+    <div class="banner error" role="status"><span>The backend is offline. Start the FastAPI server, then <button (click)="refresh()">try again</button>.</span></div>
+  }
+  @if (chatSaveWarning()) {
+    <div class="banner error" role="alert">Chat history could not be saved in this browser. New chats may disappear when you refresh.</div>
+  }
+
+  @if (modelStatus() === 'loading') {
+    <div class="model-popup" role="status"><span class="model-spinner" aria-hidden="true"></span><span><strong>Loading model</strong><br>Please wait a moment before uploading documents.</span></div>
+  } @else if (modelStatus() === 'offline') {
+    <div class="model-popup model-error" role="alert"><span><strong>Ollama is not running</strong><br>@if (documentsProcessing()) { Indexing is paused. Start Ollama; affected documents will restart indexing automatically. } @else { Start Ollama to index documents and answer questions. }</span></div>
+  } @else if (modelStatus() === 'error') {
+    <div class="model-popup model-error" role="alert"><span><strong>Model could not load</strong><br>Check that Ollama is running, then try again.</span><button type="button" (click)="retryModel()">Retry</button></div>
+  }
+
+  @if (view() === 'chat') {
+    <main class="chat-layout">
+      <aside class="chat-sidebar">
+        <button class="primary new-chat" (click)="newChat()" [disabled]="asking()"><span>＋</span> New chat</button>
+        <div class="sidebar-label">SESSIONS</div>
+        <div class="session-list">
+          @if (!sessions().length) { <p class="empty-sessions">Your conversations will appear here.</p> }
+          @for (session of sessions(); track session.id) {
+            <div class="session-row" [class.selected]="activeSession() === session.id">
+              <button class="session-open" type="button" [disabled]="asking()" (click)="openSession(session)" [title]="session.title">{{ session.title }}</button>
+              <button class="session-delete" type="button" [disabled]="asking()" [attr.aria-label]="'Delete chat: ' + session.title" title="Delete chat" (click)="deleteSession(session.id)">×</button>
+            </div>
+          }
+        </div>
+        <div class="knowledge-count"><span>Knowledge base</span><strong>{{ documents().length }}</strong> {{ documents().length === 1 ? 'document' : 'documents' }}<button (click)="view.set('documents')">View documents →</button></div>
+      </aside>
+      <section class="chat-panel" aria-label="Chat with your documents">
+        <div #chatArea class="chat-messages" aria-live="polite">
+          @if (!messages().length) {
+            <div class="empty-chat">
+              <div class="empty-icon">✳</div>
+              <h1>Ask your documents</h1>
+              <p>Find answers in your knowledge base, with sources you can check.</p>
+            </div>
+          } @else {
+            @for (message of messages(); track $index) {
+              @if (message.role === 'user') {
+                <div class="user-message">{{ message.text }}</div>
+              } @else {
+                <div class="response-wrap">
+                  <div class="response-message" [class.refusal]="message.text.startsWith('The knowledge base does not contain enough information')" [class.error]="message.role === 'error'">{{ message.text }}</div>
+                  @if (message.citations; as citations) {
+                    @if (citations.length) {
+                      <div class="source-label">{{ citations.length === 1 ? 'Source' : 'Sources' }}</div>
+                      @for (citation of citations; track $index) {
+                        <div class="source-card">
+                          <span class="source-icon">&#9636;</span>
+                          <div>
+                            <strong>{{ citation.source }}</strong>
+                            <details>
+                              <summary>View supporting passage</summary>
+                              <p>{{ citation.passage }}</p>
+                            </details>
+                          </div>
+                        </div>
+                      }
+                    }
+                  } @else if (message.source) {
+                    <div class="source-label">Source</div>
+                    <div class="source-card">
+                      <span class="source-icon">&#9636;</span>
+                      <div>
+                        <strong>{{ message.source }}</strong>
+                        @if (message.passage) {
+                          <details>
+                            <summary>View supporting passage</summary>
+                            <p>{{ message.passage }}</p>
+                          </details>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if (message.seconds !== undefined) { <div class="answer-time">Answered in {{ message.seconds.toFixed(1) }} s</div> }
+                </div>
+              }
+            }
+            @if (asking()) { <div class="thinking"><span>Thinking</span><span class="dots"><i></i><i></i><i></i></span></div> }
+          }
+        </div>
+        <form class="composer" (submit)="$event.preventDefault(); ask()">
+          <textarea aria-label="Ask a question" placeholder="Ask about any uploaded document..." [(ngModel)]="question" name="question" maxlength="2000" rows="1" (keydown)="onQuestionKey($event)"></textarea>
+          <button class="primary" type="submit" [disabled]="!question.trim() || asking()">Ask</button>
+        </form>
+      </section>
+    </main>
+  } @else if (view() === 'documents') {
+    <main class="documents-layout">
+      @if (notice(); as item) { <div class="banner" [class.error]="item.kind === 'error'" role="status"><span>{{ item.text }}</span><button aria-label="Dismiss notification" (click)="notice.set(null)">✕</button></div> }
+      <section class="upload-box" [class.dragging]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+        <div><h1>Upload a document</h1><p>PDF or TXT · up to 10 MB · searchable once indexing finishes</p></div>
+        <button class="primary" [disabled]="uploading() || !connected() || modelStatus() !== 'ready'" (click)="fileInput.click()">{{ uploading() ? 'Adding document…' : 'Add document' }}</button>
+        <input #fileInput type="file" accept=".pdf,.txt" multiple hidden (change)="onFileChange($event)">
+      </section>
+      <section class="library">
+        <div class="library-heading">
+          <h2>Knowledge base <span>·</span> {{ documents().length }} {{ documents().length === 1 ? 'document' : 'documents' }}</h2>
+          <div class="library-controls">
+            <div class="sort-controls">
+              <label for="sort-by">Sort by</label>
+              <select id="sort-by" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+                <option value="name">Alphabetical</option><option value="pages">Pages</option><option value="type">File type</option><option value="date">Date added</option>
+              </select>
+              <select aria-label="Sort order" [ngModel]="sortOrder()" (ngModelChange)="sortOrder.set($event)">
+                <option value="ascending">Ascending</option><option value="descending">Descending</option>
+              </select>
+            </div>
+            <button class="recycle-button" type="button" (click)="view.set('recycle'); notice.set(null); refreshRecycleBin()">
+              <svg class="recycle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="bin-lid" d="M4 7h16M9 7V5h6v2"/><path d="M6.5 7l1 12h9l1-12M10 10.5v5.5M14 10.5v5.5"/></svg>
+              <span>Recycle bin</span><span class="recycle-count">{{ recycledDocuments().length }}</span>
+            </button>
+          </div>
+        </div>
+        @if (loadingDocs()) { <p class="empty-library">Loading your documents…</p> }
+        @else if (!documents().length) { <p class="empty-library">No documents yet. Add one above to get started.</p> }
+        @else {
+          <div class="table-scroll"><table><thead><tr><th>Document</th><th>Pages</th><th>Added</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+            @for (doc of sortedDocuments(); track doc.id) {
+              <tr>
+                <td><span class="file-symbol">▤</span><span class="filename">{{ doc.name }}</span></td>
+                <td>{{ doc.pages === null ? '—' : doc.pages }}</td>
+                <td [title]="doc.added_at ? 'Date added' : 'Date not recorded'">{{ formatDate(doc.added_at) }}</td>
+                <td>
+                  @if (doc.status === 'failed') { <button class="document-status failed failure-link" type="button" (click)="showFailure(doc)">Failed</button> }
+                  @else if (doc.status === 'ready' && doc.warning) { <button class="document-status failure-link" type="button" (click)="showWarning(doc)">Indexed · Review pages</button> }
+                  @else { <span class="document-status" [class.ready]="doc.status === 'ready'" role="status">{{ documentStatus(doc) }}</span> }
+                  @if (doc.slowUpload) { <div class="upload-progress" role="progressbar" aria-label="Uploading document"><span></span></div> }
+                </td>
+                <td class="actions"><button class="delete-button" [disabled]="doc.pending" [attr.aria-label]="'Delete ' + doc.name" (click)="deleteTarget.set(doc)">Delete</button></td>
+              </tr>
+            }
+          </tbody></table></div>
+        }
+      </section>
+    </main>
+
+  } @else if (view() === 'results') {
+    <main class="results-layout">
+
+      <header class="results-heading">
+        <div>
+          <h1>Results</h1>
+          <p>Knowledge base statistics and evaluation performance.</p>
+        </div>
+
+
+      </header>
+
+      @if (statsError()) {
+        <div class="results-error" role="alert">
+          {{ statsError() }}
+        </div>
+      }
+
+      @if (stats(); as data) {
+
+        <section class="results-grid" aria-label="Workspace statistics">
+
+          <article class="metric-card">
+            <span>Indexed documents</span>
+            <strong>{{ data.document_count }}</strong>
+            <small>Available for retrieval</small>
+          </article>
+
+          <article class="metric-card">
+            <span>Indexed chunks</span>
+            <strong>{{ data.chunk_count }}</strong>
+            <small>Stored in ChromaDB</small>
+          </article>
+
+          <article class="metric-card">
+            <span>Questions answered</span>
+            <strong>{{ data.questions_asked }}</strong>
+            <small>Completed API requests</small>
+          </article>
+
+          <article class="metric-card">
+            <span>Average response time</span>
+            <strong>{{ metricSeconds(data.average_response_time) }}</strong>
+            <small>Measured backend latency</small>
+          </article>
+
+        </section>
+
+        <section class="results-panel">
+
+          <h2>Evaluation results</h2>
+          <p>Measured performance against the internship assignment targets.</p>
+
+          @if (!data.evaluation) {
+            <div class="evaluation-notice">
+              Official evaluation has not been completed yet.
+              Scores will appear here after the evaluation is run.
+            </div>
+          }
+
+          <div class="table-scroll">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>Measured result</th>
+                  <th>Assignment target</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Answer correctness</td>
+                  <td>{{ metricPercent(data.evaluation?.answer_correctness) }}</td>
+                  <td>75% or higher</td>
+                </tr>
+                <tr>
+                  <td>Retrieval hit rate @5</td>
+                  <td>{{ metricPercent(data.evaluation?.hit_rate_at_5) }}</td>
+                  <td>80% or higher</td>
+                </tr>
+                <tr>
+                  <td>Citation accuracy</td>
+                  <td>{{ metricPercent(data.evaluation?.citation_accuracy) }}</td>
+                  <td>90% or higher</td>
+                </tr>
+                <tr>
+                  <td>Unknown-question refusals</td>
+                  <td>
+                    @if (data.evaluation?.unknown_refusals != null && data.evaluation?.unknown_total != null) {
+                      {{ data.evaluation?.unknown_refusals }}/{{ data.evaluation?.unknown_total }}
+                    } @else {
+                      Not evaluated
+                    }
+                  </td>
+                  <td>4/4 ideal</td>
+                </tr>
+                <tr>
+                  <td>Evaluation response time</td>
+                  <td>{{ data.evaluation?.average_response_time == null ? 'Not evaluated' : metricSeconds(data.evaluation?.average_response_time) }}</td>
+                  <td>Under 20 s average</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </section>
+
+        <section class="results-panel">
+          <h2>System configuration</h2>
+          <p>Current local inference and retrieval settings.</p>
+
+          <div class="configuration-grid">
+
+            <div>
+              <span>Generation model</span>
+              <strong>{{ data.configuration.generation_model }}</strong>
+            </div>
+
+            <div>
+              <span>Embedding model</span>
+              <strong>{{ data.configuration.embedding_model }}</strong>
+            </div>
+
+            <div>
+              <span>Retrieval mode</span>
+              <strong>{{ data.configuration.retrieval }}</strong>
+            </div>
+
+            <div>
+              <span>Inference</span>
+              <strong>{{ data.configuration.inference }}</strong>
+            </div>
+
+            <div>
+              <span>Model idle timeout</span>
+              <strong>{{ data.configuration.keep_alive }}</strong>
+            </div>
+
+          </div>
+        </section>
+
+        <p class="results-footnote">
+          Usage statistics include completed chat API requests recorded
+          since statistics tracking was enabled.
+          Evaluation scores are reported separately.
+        </p>
+
+      } @else if (statsLoading()) {
+        <p class="results-loading">Loading workspace statistics...</p>
+      }
+
+    </main>
+
+  } @else {
+    <main class="documents-layout">
+      @if (notice(); as item) { <div class="banner" [class.error]="item.kind === 'error'" role="status"><span>{{ item.text }}</span><button aria-label="Dismiss notification" (click)="notice.set(null)">✕</button></div> }
+      <button class="back-documents" type="button" (click)="view.set('documents'); notice.set(null)"><span aria-hidden="true">←</span> Back to documents</button>
+      <section class="library recycle-library">
+        <div class="library-heading"><div><h2>Recycle bin <span>·</span> {{ recycledDocuments().length }} {{ recycledDocuments().length === 1 ? 'document' : 'documents' }}</h2><p>Restore a document or permanently remove it from FactoryMind.</p></div><button class="empty-bin-button" type="button" [disabled]="recycleBusy() || recycleLoading() || !recycledDocuments().length" (click)="emptyBinConfirmation.set(true)">Empty recycle bin</button></div>
+        @if (recycleLoading()) { <p class="empty-library">Loading the recycle bin…</p> }
+        @else if (!recycledDocuments().length) { <p class="empty-library">The recycle bin is empty.</p> }
+        @else {
+          <div class="table-scroll"><table><thead><tr><th>Document</th><th>Pages</th><th>Deleted</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+            @for (doc of recycledDocuments(); track doc.id) {
+              <tr><td><span class="file-symbol">▤</span><span class="filename">{{ doc.name }}</span></td><td>{{ doc.pages === null ? '—' : doc.pages }}</td><td>{{ formatDate(doc.deleted_at.slice(0, 10)) }}</td><td class="recycle-actions"><button class="recycle-link" [disabled]="recycleBusy()" (click)="restoreDocument(doc)">Restore</button><button class="delete-button" [disabled]="recycleBusy()" (click)="permanentTarget.set(doc)">Delete permanently</button></td></tr>
+            }
+          </tbody></table></div>
+        }
+      </section>
+    </main>
+  }
+  @if (deleteTarget(); as doc) {
+    <div class="dialog-backdrop" (click)="!deleting() && deleteTarget.set(null)">
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-title" (click)="$event.stopPropagation()">
+        <h2 id="delete-title">Move to recycle bin?</h2>
+        <p><strong>{{ doc.name }}</strong> will be removed from the knowledge base until you restore it. The original file on your computer will be kept.</p>
+        <div class="dialog-actions"><button class="secondary" autofocus [disabled]="deleting()" (click)="deleteTarget.set(null)">Cancel</button><button class="primary" [disabled]="deleting()" (click)="confirmDelete()">{{ deleting() ? 'Moving…' : 'Move to recycle bin' }}</button></div>
+      </section>
+    </div>
+  }
+  @if (permanentTarget(); as doc) {
+    <div class="dialog-backdrop" (click)="!recycleBusy() && permanentTarget.set(null)">
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="permanent-title" (click)="$event.stopPropagation()">
+        <h2 id="permanent-title">Permanently delete?</h2>
+        <p><strong>{{ doc.name }}</strong> and its saved index will be removed from FactoryMind and cannot be restored from the recycle bin. The original file on your computer will be kept.</p>
+        <div class="dialog-actions"><button class="secondary" autofocus [disabled]="recycleBusy()" (click)="permanentTarget.set(null)">Cancel</button><button class="primary" [disabled]="recycleBusy()" (click)="confirmPermanentDelete()">{{ recycleBusy() ? 'Deleting…' : 'Delete permanently' }}</button></div>
+      </section>
+    </div>
+  }
+  @if (emptyBinConfirmation()) {
+    <div class="dialog-backdrop" (click)="!recycleBusy() && emptyBinConfirmation.set(false)">
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="empty-bin-title" (click)="$event.stopPropagation()">
+        <h2 id="empty-bin-title">Empty recycle bin?</h2>
+        <p>All {{ recycledDocuments().length }} {{ recycledDocuments().length === 1 ? 'document' : 'documents' }} and their saved indexes will be permanently removed from FactoryMind. This cannot be undone. The original files on your computer will be kept.</p>
+        <div class="dialog-actions"><button class="secondary" type="button" autofocus [disabled]="recycleBusy()" (click)="emptyBinConfirmation.set(false)">Cancel</button><button class="primary" type="button" [disabled]="recycleBusy()" (click)="emptyRecycleBin()">{{ recycleBusy() ? 'Deleting…' : 'Empty recycle bin' }}</button></div>
+      </section>
+    </div>
+  }
+  @if (activeFailure(); as doc) {
+    @if (!deleteTarget() && !permanentTarget() && !emptyBinConfirmation()) {
+    <div class="dialog-backdrop">
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="failure-title" aria-describedby="failure-reason">
+        <h2 id="failure-title">Document indexing failed</h2>
+        <p><strong>{{ doc.name }}</strong> could not be indexed.</p>
+        <p id="failure-reason">{{ doc.error || 'The cause is unavailable. Check the backend log for details.' }}</p>
+        @if (connected() === false) { <p class="retry-error" role="alert">The backend is offline. Restart it to retry or delete this document.</p> }
+        @if (retryError()) { <p class="retry-error" role="alert">{{ retryError() }}</p> }
+        <div class="dialog-actions"><button class="secondary failure-delete" type="button" [disabled]="retryingDocument()" (click)="deleteTarget.set(doc)">Delete</button><button class="primary" type="button" [disabled]="retryingDocument()" (click)="retryFailedDocument()">{{ retryingDocument() ? 'Retrying…' : 'Retry' }}</button></div>
+      </section>
+    </div>
+    }
+  }
+  @if (activeWarning(); as doc) {
+    @if (!activeFailure() && !deleteTarget() && !permanentTarget() && !emptyBinConfirmation()) {
+      <div class="dialog-backdrop">
+        <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="partial-title" aria-describedby="partial-reason">
+          <h2 id="partial-title">Some pages were not indexed</h2>
+          <p><strong>{{ doc.name }}</strong> was indexed only where text was available.</p>
+          <p id="partial-reason">{{ doc.warning }}</p>
+          @if (warningError()) { <p class="retry-error" role="alert">{{ warningError() }}</p> }
+          <div class="dialog-actions"><button class="secondary failure-delete" type="button" [disabled]="warningBusy()" (click)="deleteTarget.set(doc)">Delete</button><button class="primary" type="button" [disabled]="warningBusy()" (click)="keepPartialDocument()">{{ warningBusy() ? 'Saving…' : 'Keep document' }}</button></div>
+        </section>
+      </div>
+    }
+  }
+</div>

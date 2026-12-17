@@ -1,0 +1,31 @@
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 1
+CV-3 Weekly Conveyor Inspection
+Document ID: MNT-04 | Version: 1.0 | Date: 09 Dec 2026 | Department: Maintenance
+Synthetic - for training only. All equipment, specifications and values are fictional. Do not use this document to operate
+real equipment.
+1. Purpose and scope
+Inspect the fictional CV-3 belt, guards and stop controls each week.
+This document applies only to the fictional FactoryMind training scenario. A designated supervisor
+coordinates the work and any handover.
+2. Equipment and reference values
+Equipment or topic: Conveyor CV-3. Fictional CV-3 belt speed 12 m/min; conveyor length 8 m; inspection
+interval weekly.
+3. Preparation
+Notify operations, stop the conveyor and apply SAF-02 isolation before inspecting moving parts.
+Confirm the task and work area before proceeding. Where isolation is required, use the fictional lockout
+procedure SAF-02 and verify zero energy.
+WARNING: Do not adjust, clean or reach into rollers while the conveyor can move.
+
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 2
+4. Procedure
+4.1 Verify the belt is stopped and the machine is isolated.
+4.2 Inspect the belt surface and edges for cuts, fraying and buildup.
+4.3 Check fixed guards and fasteners for missing or damaged parts.
+4.4 Check the work area and the accessible emergency-stop devices for visible damage.
+4.5 Record the findings and arrange a supervised operational check after authorised lock removal.
+5. Records and escalation
+Record the inspection date, technician and any defects.
+Leave the conveyor out of service if a guard, belt or stop control is damaged.
+Training note: the numbers and actions in this document are fictional examples for the internship knowledge base.

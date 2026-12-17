@@ -1,0 +1,33 @@
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 1
+HP-50 Power Failure Guide
+Document ID: TRB-03 | Version: 1.0 | Date: 09 Dec 2026 | Department: Maintenance
+Synthetic - for training only. All equipment, specifications and values are fictional. Do not use this document to operate
+real equipment.
+1. Purpose and scope
+Respond to a fictional loss of power or control display on the HP-50.
+This document applies only to the fictional FactoryMind training scenario. A designated supervisor
+coordinates the work and any handover.
+2. Equipment and reference values
+Equipment or topic: Hydraulic Press HP-50. Fictional operating pressure 210 bar; release the hydraulic
+pressure to 0 bar before maintenance.
+3. Preparation
+Stop work, keep hands clear of the bed and notify the shift supervisor.
+Confirm the task and work area before proceeding. Where isolation is required, use the fictional lockout
+procedure SAF-02 and verify zero energy.
+WARNING: Do not reach into the press or bypass electrical protection after a power failure.
+
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 2
+4. Procedure
+4.1 Note the time and whether the display or pump stopped unexpectedly.
+4.2 Keep the work area clear and do not attempt to bypass the main disconnect.
+4.3 Ask an authorised technician to inspect the supply and follow SAF-02 before servicing.
+4.4 Release residual hydraulic pressure to 0 bar only using the approved shutdown method when it is safe
+to do so.
+4.5 After the cause is corrected, follow the authorised restart instructions and record the result.
+5. Records and escalation
+Log the failure time, observed display state and maintenance response.
+If an electrical hazard, trapped load or residual pressure is suspected, keep the area clear and contact
+maintenance.
+Training note: the numbers and actions in this document are fictional examples for the internship knowledge base.

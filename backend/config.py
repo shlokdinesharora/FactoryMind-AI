@@ -1,0 +1,9 @@
+import os
+
+CHUNK_TARGET_WORDS = 200
+CHUNK_MAX_WORDS = 250
+CHUNK_OVERLAP_WORDS = 30
+TOP_K = 5
+TOP_K_SEND = int(os.environ.get("FACTORYMIND_TOP_K_SEND", "3"))
+USE_HYBRID = True
+COLLECTION_NAME = "factory_kb_v1"

@@ -1,0 +1,42 @@
+# Python environments and generated files
+.venv/
+.venv311/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Frontend dependencies and generated files
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Runtime databases and uploaded documents
+/data/chroma_db/
+/data/uploaded_documents/
+/data/*.sqlite3
+/data/*.sqlite3-*
+
+# Development backups
+/project_backups/
+*.bak
+/synthetic_documents.zip
+/data/synthetic_documents/
+
+# Intermediate evaluation results and runtime logs
+/backend/evaluation/evaluation_results_*.csv
+/backend/evaluation/raw_responses.jsonl
+/backend/evaluation/retrieval_traces.jsonl
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

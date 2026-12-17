@@ -1,0 +1,32 @@
+fact,value,document,page
+Max spindle speed,"4,000 RPM",SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Chuck diameter,200 mm,SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Hydraulic chuck pressure,30 bar,SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Coolant tank capacity,45 L,SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Compressed air supply,6 bar,SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Supply voltage,"400 V, 3-phase",SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Net weight,"2,800 kg",SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Spindle motor power,11 kW,SOP-01_CNC_Lathe_CL200_Startup.pdf,1
+Warm-up stage 1,500 RPM for 5 minutes,SOP-01_CNC_Lathe_CL200_Startup.pdf,3
+Warm-up stage 2,"1,500 RPM for 5 minutes",SOP-01_CNC_Lathe_CL200_Startup.pdf,3
+HP-50 max force,50 tonnes (500 kN),SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,1
+HP-50 operating pressure,210 bar,SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,1
+HP-50 oil tank,120 L,SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,1
+HP-50 bed size,"1,200 x 800 mm",SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,1
+HP-50 wait after OFF,2 minutes,SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,2
+HP-50 normal oil temp at shutdown,below 55 °C,SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,2
+HP-50 report oil temp,above 60 °C,SOP-02_Hydraulic_Press_HP50_Shutdown.pdf,2
+Hearing protection level,85 dB,SAF-01_PPE_Requirements.pdf,1
+Eye protection standard,ANSI Z87.1,SAF-01_PPE_Requirements.pdf,1
+Lockout padlock colour,red,SAF-02_Lockout_Tagout_Procedure.pdf,1
+Spindle warning temp,65 °C,TRB-01_Spindle_Overheating_Guide.txt,NA
+Spindle alarm E-214 temp,75 °C,TRB-01_Spindle_Overheating_Guide.txt,NA
+Cooldown before escalation,30 minute,TRB-01_Spindle_Overheating_Guide.txt,NA
+Maintenance supervisor extension,4410,TRB-01_Spindle_Overheating_Guide.txt,NA
+Room temp limit,35 °C,TRB-01_Spindle_Overheating_Guide.txt,NA
+HDF temperature difference,8.6 K,TRB-01_Spindle_Overheating_Guide.txt,NA
+HDF speed,"1,380 rpm",TRB-01_Spindle_Overheating_Guide.txt,NA
+CL-200 spindle grease,3 pumps of LithoGrease LG-2,MNT-01_Weekly_Lubrication_Checklist.txt,NA
+CL-200 chuck jaw grease,2 pumps of LithoGrease LG-2,MNT-01_Weekly_Lubrication_Checklist.txt,NA
+CL-200 way oil,ISO VG 68,MNT-01_Weekly_Lubrication_Checklist.txt,NA
+HP-50 guide column oil,ISO VG 46,MNT-01_Weekly_Lubrication_Checklist.txt,NA

@@ -1,0 +1,32 @@
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 1
+Emergency Stop Response
+Document ID: SAF-03 | Version: 1.0 | Date: 09 Dec 2026 | Department: Safety
+Synthetic - for training only. All equipment, specifications and values are fictional. Do not use this document to operate
+real equipment.
+1. Purpose and scope
+Describe the fictional response to an immediate equipment hazard.
+This document applies only to the fictional FactoryMind training scenario. A designated supervisor
+coordinates the work and any handover.
+2. Equipment and reference values
+Equipment or topic: CL-200, HP-50 and CV-3. Training rule: use the closest emergency stop when an
+immediate hazard is observed; reset is not a restart command.
+3. Preparation
+Know the location of the nearest emergency stop and the supervisor contact for the work area.
+Confirm the task and work area before proceeding. Where isolation is required, use the fictional lockout
+procedure SAF-02 and verify zero energy.
+WARNING: Resetting an emergency stop does not by itself make a machine safe to approach or
+restart.
+
+FACTORYMIND AI | SYNTHETIC - FOR TRAINING ONLY
+Fictional training content - not an operational safety procedure Page 2
+4. Procedure
+4.1 Press the nearest emergency stop when an immediate hazard is observed.
+4.2 Keep people clear of the equipment and notify the shift supervisor.
+4.3 Do not reach into the machine; apply SAF-02 isolation when inspection or maintenance is required.
+4.4 An authorised person checks the cause and confirms the area is clear before resetting the stop.
+4.5 Restart only under the applicable machine procedure after the supervisor releases the machine.
+5. Records and escalation
+Record the time, machine, observed hazard and supervisor notification.
+For an injury or continuing hazard, follow the site emergency plan and contact the designated responders.
+Training note: the numbers and actions in this document are fictional examples for the internship knowledge base.

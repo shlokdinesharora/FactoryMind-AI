@@ -1,0 +1,31 @@
+﻿id,question,type,expected_answer,expected_document,expected_page,history
+D01,What is the maximum spindle speed of the CL-200?,direct,"4,000 RPM",SOP-01,1,
+D02,What is the operating pressure of the HP-50?,direct,210 bar,SOP-02,1,
+D03,What is the standard load rating of the CV-3 conveyor?,direct,25 kg per item,SOP-03,1|2,
+D04,What voltage supply does the DP-10 require?,direct,400 V three-phase,SOP-04,1,
+D05,What is the normal cycle duration of the PW-10?,direct,8 minutes,SOP-05,1|2,
+D06,What is the rated capacity of the PJ-2 pallet jack?,direct,"2,000 kg",SOP-06,1|2,
+D07,What lubricant is specified for the HP-50 guide columns?,direct,ISO VG 46 oil,MNT-01,1|2,
+D08,What is the replacement spindle belt part number for the CL-200?,direct,CLB-200,MNT-02,1|2,
+D09,How many parts are sampled during incoming material inspection?,direct,5 parts per lot,QI-01,1|2,
+D10,What is the acceptance diameter range for the S-25 shaft?,direct,24.95 to 25.05 mm inclusive,QI-02,1|2,
+D11,What colour is the HOLD label for nonconforming material?,direct,Orange,QI-04,1|2,
+D12,What information must appear on a personal lockout tag?,direct,Worker name and date,SAF-02,1|2,
+P01,How big a hole can I make with the DP-10?,paraphrased,10 mm diameter,SOP-04,1,
+P02,How much liquid can the PW-10 washing tank hold?,paraphrased,60 L,SOP-05,1,
+P03,How often should the CV-3 conveyor undergo its routine inspection?,paraphrased,Weekly,MNT-04,NA,
+P04,How long can the CL-200 cut before its tool should be inspected?,paraphrased,100 minutes of cutting,TRB-02,1|2,
+P05,At what temperature will the CL-200 spindle shut itself down?,paraphrased,75 degrees Celsius,TRB-01,1|2,
+P06,What happens to a finished batch if one of its sampled units fails inspection?,paraphrased,Keep the lot on HOLD pending quality review,QI-03,2,
+M01,"What is the maximum spindle speed of the CL-200, and what PPE is required for machining with it?",multi_document,4000 RPM; safety glasses; hearing protection; steel-toe boots; no gloves near spindle,SOP-01|SAF-01,1;2,
+M02,"What oil is used to lubricate the HP-50 guide columns, and what PPE is required for that task?",multi_document,ISO VG 46 oil; nitrile gloves; safety glasses; long-sleeved clothing; steel-toe boots,MNT-01|SAF-01,1|2;2,
+M03,"What is the maximum load per item on the CV-3, and how often should its belt be inspected?",multi_document,25 kg per item; weekly,SOP-03|MNT-04,1|2;NA,
+M04,"How many parts are sampled during incoming inspection, and what colour HOLD label is used for nonconforming material?",multi_document,5 parts per lot; orange,QI-01|QI-04,1|2;1|2,
+F01,And what voltage does it run on?,follow_up,400 V three-phase,SOP-04,1,What is the maximum drill diameter of the DP-10?
+F02,And what is its hydraulic tank capacity?,follow_up,120 L,SOP-02,1,What is the rated pressing force of the HP-50?
+F03,And what is its maximum bath temperature?,follow_up,50 degrees Celsius,SOP-05,1|2,What is the normal cycle duration of the PW-10?
+F04,And how long are its forks?,follow_up,"1,150 mm",SOP-06,1,What is the rated capacity of the PJ-2 pallet jack?
+U01,What is the monthly salary of a hydraulic press operator at this factory?,unknown,REFUSAL,,,
+U02,What is the current market price of a replacement CL-200 spindle belt?,unknown,REFUSAL,,,
+U03,Who manufactured the CV-3 conveyor?,unknown,REFUSAL,,,
+U04,What is the annual electricity consumption of the PW-10 parts washer?,unknown,REFUSAL,,,

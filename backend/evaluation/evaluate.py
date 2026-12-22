@@ -154,11 +154,11 @@ def retrieval_metrics(row, trace):
     )
 
 
-def save_results(rows):
+def save_results(rows, results_file=RESULTS_FILE):
     if not rows:
         return
 
-    with RESULTS_FILE.open(
+    with results_file.open(
         "w", encoding="utf-8-sig", newline=""
     ) as file:
         writer = csv.DictWriter(
@@ -170,10 +170,10 @@ def save_results(rows):
         writer.writerows(rows)
 
 
-def run_evaluation():
+def run_evaluation(results_file=RESULTS_FILE):
     questions = load_questions()
 
-    if RESULTS_FILE.exists():
+    if results_file == RESULTS_FILE and results_file.exists():
         timestamp = datetime.now().strftime(
             "%Y%m%d_%H%M%S"
         )
@@ -182,7 +182,7 @@ def run_evaluation():
             f"evaluation_results_{timestamp}.csv"
         )
 
-        RESULTS_FILE.replace(backup)
+        results_file.replace(backup)
 
         print("Previous results archived:", backup.name)
 
@@ -296,14 +296,14 @@ def run_evaluation():
         rows.append(row)
 
         # Save progress after every question.
-        save_results(rows)
+        save_results(rows, results_file)
 
         print("Answer:", answer or error)
         print("Citations:", len(citations))
         print(f"Time: {seconds:.2f}s")
 
     print("\nEvaluation collection complete.")
-    print("Results:", RESULTS_FILE)
+    print("Results:", results_file)
     print("Manual review is required before scoring.")
 
 
@@ -317,8 +317,8 @@ def percentage(numerator, denominator):
     )
 
 
-def score_evaluation():
-    with RESULTS_FILE.open(
+def score_evaluation(results_file=RESULTS_FILE, summary_file=SUMMARY_FILE):
+    with results_file.open(
         encoding="utf-8-sig", newline=""
     ) as file:
         rows = list(csv.DictReader(file))
@@ -494,23 +494,50 @@ def score_evaluation():
         }
     }
 
-    SUMMARY_FILE.write_text(
+    summary_file.write_text(
         json.dumps(summary, indent=2),
         encoding="utf-8"
     )
 
     print(json.dumps(summary, indent=2))
 
-    print("\nSummary saved:", SUMMARY_FILE)
+    print("\nSummary saved:", summary_file)
+
+
+def review_and_score(results_file, summary_file):
+    print("\nReview the CSV before continuing:", results_file)
+    print("For each answer, review classification (Correct, Partly, or Wrong) and correct_citations.")
+    print("Save and close the CSV; press Enter to score, or Ctrl+C to stop.")
+    while True:
+        try:
+            input()
+        except EOFError:
+            print("No interactive input. Resume with --review", results_file)
+            return
+        try:
+            score_evaluation(results_file, summary_file)
+            return
+        except (ValueError, KeyError) as exc:
+            print(f"Review incomplete or invalid: {exc}")
+            print("Correct the CSV, save it, and press Enter to retry (or Ctrl+C to stop).")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
         "--score",
         action="store_true",
         help="Calculate metrics after manual review."
+    )
+    group.add_argument(
+        "--interactive", action="store_true",
+        help="Collect into a new experiment folder, pause for review, then score."
+    )
+    group.add_argument(
+        "--review", type=Path, metavar="RESULTS_CSV",
+        help="Resume manual review and scoring of an existing results CSV."
     )
 
     args = parser.parse_args()
@@ -519,7 +546,20 @@ if __name__ == "__main__":
         parents=True, exist_ok=True
     )
 
-    if args.score:
+    if args.interactive:
+        experiment_dir = EVALUATION_DIR / "experiments" / (
+            datetime.now().strftime("%Y%m%d_%H%M%S_%f") + "_" + uuid.uuid4().hex[:8]
+        )
+        experiment_dir.mkdir(parents=True, exist_ok=False)
+        results_file = experiment_dir / "evaluation_results.csv"
+        run_evaluation(results_file)
+        review_and_score(results_file, experiment_dir / "evaluation_summary.json")
+    elif args.review:
+        results_file = args.review.resolve()
+        if results_file == RESULTS_FILE.resolve() or results_file.parent == EVALUATION_DIR.resolve():
+            parser.error("--review requires a results CSV in a separate experiment folder.")
+        review_and_score(results_file, results_file.parent / "evaluation_summary.json")
+    elif args.score:
         score_evaluation()
     else:
         run_evaluation()

@@ -1,0 +1,8 @@
+{
+  "rule": "A requested relationship must be stated in the sources. Do not infer an answer about an unspecified fact from general background or the absence of a statement.",
+  "model": "phi4-mini",
+  "temperature": 0,
+  "num_ctx": 6144,
+  "num_predict": 650,
+  "num_gpu": 0
+}

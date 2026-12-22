@@ -1,0 +1,25 @@
+{
+  "evaluated_at": "2026-12-22T10:55:15.387210",
+  "total_questions": 30,
+  "answer_correctness": 93.33,
+  "hit_rate_at_5": 100.0,
+  "citation_accuracy": 87.5,
+  "unknown_refusals": 3,
+  "unknown_total": 4,
+  "average_response_time": 26.75,
+  "under_35_seconds": 25,
+  "multi_document_coverage": 100.0,
+  "correct_answers": 28,
+  "partly_correct_answers": 0,
+  "wrong_answers": 2,
+  "total_citations": 48,
+  "correct_citations": 42,
+  "api_errors": 0,
+  "category_accuracy": {
+    "direct": 100.0,
+    "paraphrased": 100.0,
+    "multi_document": 75.0,
+    "follow_up": 100.0,
+    "unknown": 75.0
+  }
+}

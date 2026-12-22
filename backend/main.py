@@ -25,25 +25,20 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 
 from chunk_example import chunk_page
-from config import COLLECTION_NAME, USE_HYBRID
+from config import (COLLECTION_NAME, USE_HYBRID, MAX_BYTES, EMBEDDING_MODEL,
+    EMBEDDING_KEEP_ALIVE, EMBEDDING_TIMEOUT, GENERATION_MODEL,
+    GENERATION_KEEP_ALIVE, GENERATION_TIMEOUT, GENERATION_GPU,
+    GENERATION_CONTEXT, CHAT_SUBPROCESS_TIMEOUT)
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / 'data' / 'chroma_db'
 UPLOAD_PATH = ROOT / 'data' / 'uploaded_documents'
 JOBS_PATH = ROOT / 'data' / 'ingestion_jobs.sqlite3'
-MAX_BYTES = 10 * 1024 * 1024
 CHAT_ENABLED = True
 operation_lock = threading.RLock()
 chat_lock = threading.Lock()
 indexing_queue = ThreadPoolExecutor(max_workers=1, thread_name_prefix='document-index')
 logger = logging.getLogger('uvicorn.error')
-EMBEDDING_MODEL = 'nomic-embed-text'
-EMBEDDING_KEEP_ALIVE = -1
-EMBEDDING_TIMEOUT = 120
-
-GENERATION_MODEL = 'phi4-mini'
-GENERATION_KEEP_ALIVE = '5m'
-GENERATION_TIMEOUT = 180
 embedding_client = ollama.Client(timeout=EMBEDDING_TIMEOUT)
 monitor_client = ollama.Client(timeout=5)
 model_lock = threading.Lock()
@@ -86,8 +81,8 @@ def preload_embedding_model():
             model=GENERATION_MODEL,
             prompt='',
             options={
-                'num_gpu': 0,
-                'num_ctx': 6144
+                'num_gpu': GENERATION_GPU,
+                'num_ctx': GENERATION_CONTEXT
             },
             keep_alive=GENERATION_KEEP_ALIVE
         )
@@ -409,7 +404,7 @@ def documents():
         output = [{**item, 'pages': len(item['pages']) or None} for item in by_document.values()]
         with jobs_connection() as connection:
             rows = connection.execute('SELECT document_id, filename, added_at, pages, status, error, stage, warning, warning_ack FROM jobs').fetchall()
-        jobs = {row[0]: {'id': row[0], 'name': row[1], 'added_at': row[2], 'pages': row[3], 'status': row[4], 'error': row[5], 'stage': row[6], 'warning': row[7], 'warning_needs_review': bool(row[7]) and not bool(row[8])} for row in rows}
+        jobs = {row[0]: {'id': row[0], 'name': row[1], 'added_at': row[2], 'pages': row[3], 'status': row[4], 'error': row[5], 'stage': row[6], 'warning': row[7], 'warning_needs_review': bool(row[7]) and not bool(row[8]), 'chunks': by_document.get(row[0], {}).get('chunks', 0)} for row in rows}
         output = [item for item in output if item['id'] not in jobs] + list(jobs.values())
         return {'documents': sorted(output, key=lambda item: item['name'].casefold()), 'total_chunks': len(items)}
 
@@ -607,7 +602,7 @@ def ask(payload: Question):
                         for item in payload.history
                         if item.strip()
                     ]
-                }, ensure_ascii=True)], cwd=str(ROOT), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300, env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
+                }, ensure_ascii=True)], cwd=str(ROOT), capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=CHAT_SUBPROCESS_TIMEOUT, env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})
         except subprocess.TimeoutExpired as exc:
             raise HTTPException(504, 'The answer took too long. Please try again.') from exc
         if process.returncode:

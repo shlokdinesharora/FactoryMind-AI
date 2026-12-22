@@ -1,0 +1,17 @@
+id,category,question,expected_answer,expected_document
+R01,conditions,What gloves are specified for handling sheet metal during HP-50 press operation?,Leather gloves; specifically for handling sheet metal,SAF-01
+R02,conditions,What protective equipment is specified for solvent cleaning?,Chemical splash goggles; nitrile gloves; chemical-resistant apron,SAF-01
+R03,conditions,What restriction applies to gloves near rotating spindles or chucks?,Do not wear gloves near rotating spindles or chucks,SAF-01
+R04,conditions,Who normally removes a personal lock after servicing is complete?,The worker who applied it,SAF-02
+R05,conditions,What should happen if the lock owner is unavailable?,Supervisor and safety manager follow documented exceptional removal process after recorded contact attempts,SAF-02
+R06,conditions,Can a passing sample alone authorize release of a lot with missing identification?,No; a passing sample does not authorize release if identification is missing,QI-03
+R07,answerable,How long is the CV-3 conveyor?,8 m,MNT-04
+R08,answerable,What is the fictional capacity of the PW-10 wash tank?,60 L,SOP-05
+R09,answerable,What pressure should be verified before servicing?,0 bar,SAF-02
+R10,answerable,Which PPE category covers oil handling?,Lubrication and oil handling,SAF-01
+R11,unknown,What company manufactures the PW-10 parts washer?,REFUSAL,
+R12,unknown,In what year was the CV-3 conveyor manufactured?,REFUSAL,
+R13,unknown,What is the serial number of the HP-50 hydraulic press?,REFUSAL,
+R14,unknown,What is the supplier telephone number for nitrile gloves?,REFUSAL,
+R15,unknown,How much does a personal lock cost?,REFUSAL,
+R16,unknown,What is the PW-10 parts washer warranty period?,REFUSAL,

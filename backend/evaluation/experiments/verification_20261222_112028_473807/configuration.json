@@ -1,0 +1,8 @@
+{
+  "model": "phi4-mini",
+  "temperature": 0,
+  "num_ctx": 6144,
+  "num_predict": 200,
+  "num_gpu": 0,
+  "design": "verify all claims against selected passages; preserve existing refusals"
+}

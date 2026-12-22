@@ -8,18 +8,21 @@ import threading
 from pathlib import Path
 import chromadb
 import ollama
-from config import TOP_K, TOP_K_SEND, USE_HYBRID, COLLECTION_NAME
+from config import (TOP_K, TOP_K_SEND, USE_HYBRID, COLLECTION_NAME, RRF_CONSTANT,
+    EMBEDDING_MODEL, EMBEDDING_KEEP_ALIVE, EMBEDDING_TIMEOUT, GENERATION_MODEL,
+    GENERATION_KEEP_ALIVE, GENERATION_TEMPERATURE, GENERATION_CONTEXT,
+    GENERATION_MAX_PREDICT, GENERATION_GPU)
 from rank_bm25 import BM25Okapi
 
 
 def rank_hybrid_candidates(vector_ids, keyword_ids, limit):
     scores = {
-        chunk_id: 1 / (60 + rank)
+        chunk_id: 1 / (RRF_CONSTANT + rank)
         for rank, chunk_id in enumerate(vector_ids, 1)
     }
 
     for rank, chunk_id in enumerate(keyword_ids, 1):
-        scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (60 + rank)
+        scores[chunk_id] = scores.get(chunk_id, 0) + 1 / (RRF_CONSTANT + rank)
 
     return sorted(scores, key=lambda chunk_id: (-scores[chunk_id], chunk_id))[:limit]
 
@@ -110,7 +113,7 @@ else:
 
 atexit.register(stop_thinking)
 embedding_started = time.perf_counter()
-query = ollama.Client(timeout=120).embed(model="nomic-embed-text", input="search_query: " + retrieval_question, keep_alive=-1)
+query = ollama.Client(timeout=EMBEDDING_TIMEOUT).embed(model=EMBEDDING_MODEL, input="search_query: " + retrieval_question, keep_alive=EMBEDDING_KEEP_ALIVE)
 embedding_seconds = time.perf_counter() - embedding_started
 query_started = time.perf_counter()
 results = collection.query(query_embeddings=[query.embeddings[0]], n_results=collection.count() if USE_HYBRID else min(TOP_K, collection.count()))
@@ -131,7 +134,6 @@ if USE_HYBRID:
     vector_positions = {chunk_id: i for i, chunk_id in enumerate(vector_ids)}
     results = {field: [[results[field][0][vector_positions[chunk_id]] for chunk_id in selected_ids]] for field in ("ids", "documents", "metadatas", "distances")}
 
-TOP_K_SEND = max(1, min(TOP_K, int(os.environ.get("FACTORYMIND_TOP_K_SEND", "5"))))
 chunks = results["documents"][0]
 metadata = results["metadatas"][0]
 
@@ -196,16 +198,16 @@ if history:
 generation_started = time.perf_counter()
 
 response = ollama.chat(
-    model="phi4-mini",
+    model=GENERATION_MODEL,
     messages=[{"role": "user", "content": prompt}],
     format=schema,
     options={
-        "temperature": 0,
-        "num_ctx": 6144,
-        "num_predict": 650,
-        "num_gpu": 0
+        "temperature": GENERATION_TEMPERATURE,
+        "num_ctx": GENERATION_CONTEXT,
+        "num_predict": GENERATION_MAX_PREDICT,
+        "num_gpu": GENERATION_GPU
     },
-    keep_alive="5m"
+    keep_alive=GENERATION_KEEP_ALIVE
 )
 
 generation_seconds = time.perf_counter() - generation_started

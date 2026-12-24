@@ -499,21 +499,28 @@ Citation relevance is evaluated at the supporting-passage level, which is strict
 
 Ensure FastAPI, Ollama and the indexed knowledge base are available.
 
-Run:
+For a new isolated evaluation, run the interactive workflow:
+
+```powershell
+& ".\.venv311\Scripts\python.exe" backend/evaluation/evaluate.py --interactive
+```
+
+The runner records generated answers, citations, retrieved documents, refusal behaviour, response times and API errors in a new timestamped folder under `backend/evaluation/experiments/`. When collection finishes, open the reported `evaluation_results.csv` and manually review the `classification` and `correct_citations` fields. Save and close the CSV, return to the terminal and press Enter. The runner validates the review and writes `evaluation_summary.json` in the same experiment folder.
+
+If the terminal was closed after collection, resume review with:
+
+```powershell
+& ".\.venv311\Scripts\python.exe" backend/evaluation/evaluate.py --review "path\to\evaluation_results.csv"
+```
+
+The original collection-only and official scoring commands remain available for compatibility:
 
 ```powershell
 & ".\.venv311\Scripts\python.exe" backend/evaluation/evaluate.py
-```
-
-The evaluation runner records generated answers, citations, retrieved documents, refusal behaviour, response times and API errors.
-
-After manually reviewing answer correctness and citation relevance, generate the evaluation summary:
-
-```powershell
 & ".\.venv311\Scripts\python.exe" backend/evaluation/evaluate.py --score
 ```
 
-Evaluation files:
+Official evaluation files:
 
 ```text
 data/eval_questions.csv
@@ -521,7 +528,7 @@ backend/evaluation/evaluation_results.csv
 backend/evaluation/evaluation_summary.json
 ```
 
-The evaluation runner updates its output files. Preserve existing evaluation results before running another experiment.
+The interactive workflow keeps experimental outputs separate from the official evaluation files below. Do not replace the official files with experimental results without reviewing the implications.
 
 ## Final Evaluation Results
 

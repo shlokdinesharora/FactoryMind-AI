@@ -621,28 +621,6 @@ The simpler source-ID-based architecture was retained because none of the tested
 
 Further details are available in `docs/experiments.md`.
 
-## Assignment Alignment and Design Decisions
-
-The implementation follows the assignment's core local RAG architecture, with several deliberate technology and configuration adaptations.
-
-| Component | Assignment configuration | Implemented configuration |
-|---|---|---|
-| Frontend | React + Vite | Angular |
-| Styling | Tailwind CSS | Custom CSS |
-| Generation model | Suggested Qwen or Llama models | Phi4-mini |
-| Chunk target | Approximately 500 words | 500 words |
-| Chunk overlap | Approximately 80 words | 80 words |
-| Retrieval | Vector search | Hybrid BM25 and vector search |
-| Session persistence | SQLite or JSON | SQLite |
-
-Hybrid search and duplicate detection are optional extensions explicitly supported by the assignment.
-
-Section-aware chunking was retained to preserve meaningful boundaries within the short synthetic documents.
-
-The official scores were obtained with the earlier chunk configuration; the two configurations produced identical chunks on the supplied corpus, but have not been compared through question-based evaluation.
-
-The selected architecture balances local hardware constraints, implementation complexity and observed evaluation performance.
-
 ## Known Limitations
 
 - Citation validation confirms source integrity but does not guarantee semantic support for every generated claim.

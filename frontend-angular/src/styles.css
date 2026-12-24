@@ -109,6 +109,7 @@ th:last-child, td.actions { text-align: right; }
 .back-documents:hover { border-color: #e4b79c; background: #fff7f0; color: #a4451a; }
 .recycle-actions { white-space: nowrap; }
 .empty-bin-button { flex: none; padding: 9px 13px; border: 1px solid #dfc6bb; border-radius: 7px; background: #fff; color: #a4451a; font: inherit; font-size: 12px; font-weight: 600; }
+.empty-bin-button, .recycle-actions .recycle-link, .recycle-actions .delete-button { box-sizing: border-box; width: 142px; }
 .empty-bin-button:hover:not(:disabled) { background: #fff3ec; border-color: #c98869; }
 .library-controls { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
 .recycle-button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 10px; border: 1px solid #dce1e8; border-radius: 7px; background: #fff; color: #566276; font: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease; }

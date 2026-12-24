@@ -1,0 +1,9 @@
+{
+  "baseline_commit": "01a5a40",
+  "change": "one highest lexical-overlap numbered statement per retrieved chunk; unnumbered chunks unchanged",
+  "model": "phi4-mini",
+  "temperature": 0,
+  "num_ctx": 6144,
+  "num_predict": 650,
+  "num_gpu": 0
+}

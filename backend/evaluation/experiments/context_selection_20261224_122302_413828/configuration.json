@@ -1,0 +1,14 @@
+{
+  "baseline_commit": "01a5a40",
+  "mode": "no_header_chunks",
+  "ids": [
+    "R11"
+  ],
+  "question_override": "What date is listed on the PW-10 operation document?",
+  "change": "selected: one highest lexical-overlap numbered statement when at least two query terms match; no_header_chunks: omit retrieved chunks consisting solely of synthetic-document page headers",
+  "model": "phi4-mini",
+  "temperature": 0,
+  "num_ctx": 6144,
+  "num_predict": 650,
+  "num_gpu": 0
+}

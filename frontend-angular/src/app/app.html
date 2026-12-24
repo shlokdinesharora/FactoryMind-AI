@@ -103,9 +103,9 @@
     <main class="documents-layout">
       @if (notice(); as item) { <div class="banner" [class.error]="item.kind === 'error'" role="status"><span>{{ item.text }}</span><button aria-label="Dismiss notification" (click)="notice.set(null)">✕</button></div> }
       <section class="upload-box" [class.dragging]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
-        <div><h1>Upload a document</h1><p>PDF or TXT · up to 10 MB · searchable once indexing finishes</p></div>
+        <div><h1>Upload a document</h1><p>PDF, TXT or DOCX · up to 10 MB · searchable once indexing finishes</p></div>
         <button class="primary" [disabled]="uploading() || !connected() || modelStatus() !== 'ready'" (click)="fileInput.click()">{{ uploading() ? 'Adding document…' : 'Add document' }}</button>
-        <input #fileInput type="file" accept=".pdf,.txt" multiple hidden (change)="onFileChange($event)">
+        <input #fileInput type="file" accept=".pdf,.txt,.docx" multiple hidden (change)="onFileChange($event)">
       </section>
       <section class="library">
         <div class="library-heading">

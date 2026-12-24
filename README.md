@@ -9,7 +9,7 @@ Developed as a 30-day Generative AI internship project, the application uses syn
 ## Key Features
 
 - Fully local AI inference through Ollama.
-- PDF and TXT document ingestion.
+- PDF, TXT and DOCX document ingestion.
 - Section-aware and sentence-aware text chunking.
 - Hybrid retrieval combining BM25 and semantic vector search.
 - Reciprocal Rank Fusion for combining retrieval rankings.
@@ -38,6 +38,7 @@ Developed as a 30-day Generative AI internship project, the application uses syn
 | Rank fusion | Reciprocal Rank Fusion |
 | Application persistence | SQLite |
 | PDF extraction | pypdf |
+| DOCX extraction | python-docx |
 | Version control | Git and GitHub |
 
 ## System Architecture
@@ -77,7 +78,7 @@ All processing and storage take place locally.
 
 ### 1. Document Ingestion
 
-Uploaded PDF and TXT documents are validated, extracted and divided into meaningful text chunks.
+Uploaded PDF, TXT and DOCX documents are validated, extracted and divided into meaningful text chunks.
 
 Each chunk retains metadata including:
 
@@ -89,6 +90,8 @@ Each chunk retains metadata including:
 - Ingestion date.
 
 The chunks are converted into embeddings using nomic-embed-text and stored in ChromaDB.
+
+DOCX headings are retained as section metadata, and table text is indexed in reading order. DOCX citations show the document and section but no page number: Word pagination depends on the renderer and is not available through text extraction.
 
 ### 2. Hybrid Retrieval
 
@@ -275,7 +278,7 @@ With FastAPI and Ollama running:
 & ".\.venv311\Scripts\python.exe" backend/index_documents.py
 ```
 
-The indexing script automatically discovers the supplied PDF and TXT documents, uploads them through the document API and waits for indexing to complete.
+The indexing script automatically discovers supported PDF, TXT and DOCX documents, uploads them through the document API and waits for indexing to complete.
 
 Expected indexing summary for the supplied dataset:
 
@@ -292,7 +295,7 @@ To preview indexing operations without modifying the knowledge base:
 & ".\.venv311\Scripts\python.exe" backend/index_documents.py --dry-run
 ```
 
-The script skips existing filenames and prevents accidental PDF/TXT format duplicates.
+The script skips existing filenames and prevents accidental cross-format duplicates.
 
 ### Terminal 3 — Start Angular
 
@@ -348,7 +351,7 @@ What is the monthly salary of a hydraulic press operator?
 
 The document management workspace supports:
 
-- PDF and TXT uploads.
+- PDF, TXT and DOCX uploads.
 - File validation and duplicate detection.
 - Background indexing.
 - Processing status and warnings.

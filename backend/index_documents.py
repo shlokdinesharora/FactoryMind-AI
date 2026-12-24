@@ -30,11 +30,11 @@ def get_documents():
 def upload(path):
     boundary = uuid.uuid4().hex
 
-    content_type = (
-        "application/pdf"
-        if path.suffix.lower() == ".pdf"
-        else "text/plain"
-    )
+    content_type = {
+        ".pdf": "application/pdf",
+        ".txt": "text/plain",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }[path.suffix.lower()]
 
     header = (
         f"--{boundary}\r\n"
@@ -116,11 +116,11 @@ def main():
     files = sorted(
         path for path in args.folder.iterdir()
         if path.is_file()
-        and path.suffix.lower() in {".pdf", ".txt"}
+        and path.suffix.lower() in {".pdf", ".txt", ".docx"}
     )
 
     if not files:
-        raise SystemExit("No PDF or TXT documents found.")
+        raise SystemExit("No PDF, TXT or DOCX documents found.")
 
     existing = {
         doc["name"].casefold(): doc
@@ -141,7 +141,7 @@ def main():
             print("SKIP:", path.name)
             continue
 
-        # Prevent accidental PDF/TXT duplicates.
+        # Prevent accidental duplicates across supported formats.
         conflicts = [
             doc for doc in existing.values()
             if Path(doc["name"]).stem.casefold()

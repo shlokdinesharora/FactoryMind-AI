@@ -23,6 +23,8 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from pypdf import PdfReader
+from docx import Document
+from docx.table import Table
 
 from chunk_example import chunk_page
 from config import (COLLECTION_NAME, USE_HYBRID, MAX_BYTES, EMBEDDING_MODEL,
@@ -265,6 +267,37 @@ def set_job_stage(document_id, stored_name, stage):
         return result.rowcount > 0
 
 
+def extract_docx_sections(content):
+    """Return Word content grouped by heading, without inventing page numbers."""
+    document = Document(io.BytesIO(content))
+    sections = []
+    heading = 'Unspecified'
+    lines = []
+
+    def flush():
+        if lines:
+            sections.append((heading, '\n'.join(lines)))
+            lines.clear()
+
+    for block in document.iter_inner_content():
+        if isinstance(block, Table):
+            for row in block.rows:
+                cells = [' '.join(cell.text.split()) for cell in row.cells]
+                if any(cells):
+                    lines.append(' | '.join(cells))
+        else:
+            text = block.text.strip()
+            if not text:
+                continue
+            if block.style and block.style.name.lower().startswith('heading'):
+                flush()
+                heading = text
+            else:
+                lines.append(text)
+    flush()
+    return sections
+
+
 def index_document(document_id):
     stored_name = None
     stage = 'reading'
@@ -277,37 +310,49 @@ def index_document(document_id):
         if not set_job_stage(document_id, stored_name, 'reading'):
             return
         content = (UPLOAD_PATH / stored_name).read_bytes()
-        if Path(name).suffix.lower() == '.pdf':
+        suffix = Path(name).suffix.lower()
+        if suffix == '.pdf':
             reader = PdfReader(io.BytesIO(content))
             page_count = len(reader.pages)
             with jobs_connection() as connection:
                 connection.execute("UPDATE jobs SET pages = ? WHERE document_id = ? AND stored_name = ? AND status = 'processing'", (page_count, document_id, stored_name))
-            pages = [(index, page.extract_text() or '') for index, page in enumerate(reader.pages, 1)]
-            missing = [str(index) for index, text in pages if not text.strip()]
+            parts = [(index, page.extract_text() or '', None) for index, page in enumerate(reader.pages, 1)]
+            missing = [str(index) for index, text, _ in parts if not text.strip()]
             warning = None
             if missing:
                 displayed = ', '.join(missing[:30])
-                suffix = f' and {len(missing) - 30} more' if len(missing) > 30 else ''
-                warning = f'No selectable text found on page(s): {displayed}{suffix}. These pages were not indexed; they may be blank or scanned.'
+                remaining_pages = f' and {len(missing) - 30} more' if len(missing) > 30 else ''
+                warning = f'No selectable text found on page(s): {displayed}{remaining_pages}. These pages were not indexed; they may be blank or scanned.'
             with jobs_connection() as connection:
                 connection.execute("UPDATE jobs SET warning = ?, warning_ack = 0 WHERE document_id = ? AND stored_name = ? AND status = 'processing'", (warning, document_id, stored_name))
+        elif suffix == '.docx':
+            parts = [('NA', text, heading) for heading, text in extract_docx_sections(content)]
+            page_count = None
         else:
-            pages = [('NA', content.decode('utf-8-sig'))]
+            parts = [('NA', content.decode('utf-8-sig'), None)]
             page_count = None
         if not set_job_stage(document_id, stored_name, 'chunking'):
             return
         stage = 'chunking'
         chunks, ids, texts, metadata = [], [], [], []
         section = 'Unspecified'
-        for page, text in pages:
+        docx_chunk_number = 0
+        for page, text, docx_heading in parts:
+            if docx_heading is not None:
+                section = docx_heading
             page_chunks, section = chunk_page(text, page, section)
             for number, chunk in enumerate(page_chunks, 1):
+                if suffix == '.docx':
+                    docx_chunk_number += 1
+                    number = docx_chunk_number
                 ids.append(f'{document_id}-{page}-{number}')
                 texts.append(chunk['text'])
                 metadata.append({'document_id': document_id, 'filename': name, 'title': Path(name).stem, 'page': page, 'section': chunk['section'], 'chunk': number, 'added_at': added_at})
                 chunks.append(f"search_document: {Path(name).stem} - {chunk['section']}: {chunk['text']}")
         if not chunks:
-            raise ValueError('No selectable text was found. Scanned documents need OCR before they can be indexed.')
+            if suffix == '.pdf':
+                raise ValueError('No selectable text was found. Scanned documents need OCR before they can be indexed.')
+            raise ValueError('No extractable text was found in the document.')
         if not set_job_stage(document_id, stored_name, 'embedding'):
             return
         stage = 'embedding'
@@ -343,10 +388,10 @@ def index_document(document_id):
             reason = 'The uploaded file is missing. Delete this entry and upload the file again.'
         elif isinstance(exc, UnicodeDecodeError):
             reason = 'The text file is not UTF-8 encoded. Save it as UTF-8 and upload it again.'
-        elif isinstance(exc, ValueError) and str(exc).startswith('No selectable text'):
+        elif isinstance(exc, ValueError) and str(exc).startswith(('No selectable text', 'No extractable text')):
             reason = str(exc)
         elif stage == 'reading':
-            reason = 'The document could not be read. Check that the PDF is valid and not password protected.'
+            reason = 'The document could not be read. Check that the PDF or DOCX file is valid and not password protected.'
         elif stage == 'embedding' and isinstance(exc, httpx.TimeoutException):
             reason = 'Creating embeddings took too long. Check Ollama and retry.'
         elif stage == 'embedding':
@@ -414,8 +459,8 @@ def documents():
 def upload_document(file: UploadFile = File(...)):
     name = Path((file.filename or '').replace('\\', '/')).name
     suffix = Path(name).suffix.lower()
-    if not name or suffix not in {'.pdf', '.txt'}:
-        raise HTTPException(400, 'Please choose a PDF or TXT document.')
+    if not name or suffix not in {'.pdf', '.txt', '.docx'}:
+        raise HTTPException(400, 'Please choose a PDF, TXT or DOCX document.')
     content = file.file.read(MAX_BYTES + 1)
     if not content or len(content) > MAX_BYTES:
         raise HTTPException(400, 'Choose a non-empty document no larger than 10 MB.')

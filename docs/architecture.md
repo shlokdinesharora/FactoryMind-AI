@@ -78,7 +78,7 @@ Document Ready
 
 The backend validates uploaded documents before indexing.
 
-- Supported formats: PDF and TXT.
+- Supported formats: PDF, TXT and DOCX.
 - Maximum file size: 10 MB.
 - Empty documents are rejected.
 - Duplicate documents are detected using SHA-256 content hashes and filename checks.
@@ -89,6 +89,8 @@ The backend validates uploaded documents before indexing.
 PDF documents are processed page by page using pypdf.
 
 TXT documents are read directly without native page numbers.
+
+DOCX documents are extracted with python-docx. Heading styles define section metadata, and table rows are included in reading order. DOCX page numbers are unavailable without rendering, so citations identify the filename and section and store `page: NA`.
 
 PDF pages without selectable text are skipped and reported through indexing warnings. Documents containing no extractable text are rejected.
 

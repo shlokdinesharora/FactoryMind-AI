@@ -97,9 +97,10 @@ th:last-child, td.actions { text-align: right; }
 .sort-controls select { border: 1px solid #dce1e8; border-radius: 6px; background: #fff; color: #354053; padding: 8px 10px; font: inherit; cursor: pointer; }
 .sort-controls select:focus-visible { outline: 3px solid #eca75b; outline-offset: 3px; }
 @media (max-width: 620px) { .library-heading { align-items: flex-start; flex-direction: column; gap: 14px; } .sort-controls { flex-wrap: wrap; } }
-.recycle-link { margin-right: 14px; padding: 8px 13px; border: 1px solid #ccd4df; border-radius: 6px; background: #fff; color: #a4451a; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.recycle-link { margin-right: 14px; padding: 8px 13px; border: 1px solid #ccd4df; border-radius: 6px; background: #fff; color: #445166; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .recycle-link:hover:not(:disabled) { border-color: #c98869; background: #fff7f0; }
 .recycle-link:disabled { cursor: not-allowed; opacity: .6; }
+.recycle-actions .delete-button { color: #a43a1c; }
 .back-link { border: 0; background: transparent; color: #a4451a; font: inherit; font-size: 12px; cursor: pointer; }
 .back-link:hover { text-decoration: underline; }
 .back-link { padding: 0 0 12px; }

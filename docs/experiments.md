@@ -260,12 +260,18 @@ Following API alignment, backend session persistence and migration to a mixed PD
 
 This comparison reflects multiple application and corpus changes. It is not a controlled experiment isolating the effect of any single modification.
 
-## 10. Deferred Experiments
+## 10. Chunk Configuration Comparison on the Supplied Corpus
+
+The current mixed-format documents were extracted and chunked with the existing section- and page-aware algorithm using 200/250/30 and 500/550/80 words (target/nominal maximum/overlap). Both configurations produced the same 137 ordered chunks, including text, page and section metadata. The chunks averaged 43.11 words, with a median of 40 and maximum of 97 words. Short sections and page boundaries prevented either target from being reached.
+
+No question-based evaluation or re-indexing was performed for this comparison. It does not establish that the configurations behave identically on longer documents. The development configuration was subsequently updated to a 500-word target and 80-word overlap; official scores remain from the earlier configuration.
+
+## 11. Deferred Experiments
 
 The following improvements remain candidates for future investigation:
 
 - Section-aware versus fixed-size chunking.
-- Chunk sizes of approximately 500 words with 80-word overlap.
+- Compare chunking on longer sections and unseen documents, including larger effective chunks.
 - Vector-only versus hybrid retrieval.
 - Compound question decomposition.
 - Additional answer verification.
@@ -276,7 +282,7 @@ The following improvements remain candidates for future investigation:
 
 No performance claims are made for these untested approaches.
 
-## 11. Experimental Limitations
+## 12. Experimental Limitations
 
 The experiments used a small synthetic document collection and targeted subsets of the existing evaluation dataset.
 
@@ -288,7 +294,7 @@ Citation relevance was manually assessed. Semantic filtering results were simula
 
 The findings should therefore be interpreted as engineering evidence supporting implementation decisions, rather than statistically generalisable conclusions.
 
-## 12. Conclusion
+## 13. Conclusion
 
 The experiments demonstrate that increasing prompt complexity, citation granularity or semantic filtering does not necessarily improve document-grounded question answering.
 

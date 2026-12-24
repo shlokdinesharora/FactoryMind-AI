@@ -419,15 +419,17 @@ data/sample_documents/
 | Retrieval strategy | Hybrid BM25 and vector search |
 | Rank fusion | Reciprocal Rank Fusion |
 | Chunking strategy | Section-aware and sentence-aware |
-| Target chunk size | 200 words |
-| Nominal maximum chunk size | 250 words |
-| Configured overlap | 30 words |
+| Target chunk size | 500 words |
+| Nominal maximum chunk size | 550 words |
+| Configured overlap | 80 words |
 | Top K retrieval | 5 |
 | Conversation history | Up to two previous completed questions |
 | Generation inference | CPU-only |
 | ChromaDB collection | factory_kb_v1 |
 
 Actual chunk lengths depend on document structure, section boundaries and sentence lengths.
+
+The official evaluation used the earlier 200/250/30-word configuration. A comparison of chunking on the supplied mixed-format documents produced identical chunk text and metadata with 500/550/80; no question-based comparison was run. Existing indexed documents are not automatically re-indexed when configuration changes.
 
 The original all-PDF corpus contained 140 chunks with an average chunk length of 42.19 words. The final mixed-format corpus contains 137 chunks.
 
@@ -621,8 +623,8 @@ The implementation follows the assignment's core local RAG architecture, with se
 | Frontend | React + Vite | Angular |
 | Styling | Tailwind CSS | Custom CSS |
 | Generation model | Suggested Qwen or Llama models | Phi4-mini |
-| Chunk target | Approximately 500 words | 200 words |
-| Chunk overlap | Approximately 80 words | 30 words |
+| Chunk target | Approximately 500 words | 500 words |
+| Chunk overlap | Approximately 80 words | 80 words |
 | Retrieval | Vector search | Hybrid BM25 and vector search |
 | Session persistence | SQLite or JSON | SQLite |
 
@@ -630,7 +632,7 @@ Hybrid search and duplicate detection are optional extensions explicitly support
 
 Section-aware chunking was retained to preserve meaningful boundaries within the short synthetic documents.
 
-The smaller chunk configuration has not been directly benchmarked against the assignment's suggested 500-word configuration.
+The official scores were obtained with the earlier chunk configuration; the two configurations produced identical chunks on the supplied corpus, but have not been compared through question-based evaluation.
 
 The selected architecture balances local hardware constraints, implementation complexity and observed evaluation performance.
 

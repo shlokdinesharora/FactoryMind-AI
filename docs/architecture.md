@@ -102,11 +102,13 @@ The algorithm identifies numbered headings and standalone title-like headings, s
 
 | Parameter | Configured value |
 |---|---:|
-| Target chunk size | 200 words |
-| Nominal maximum chunk size | 250 words |
-| Maximum configured overlap | 30 words |
+| Target chunk size | 500 words |
+| Nominal maximum chunk size | 550 words |
+| Maximum configured overlap | 80 words |
 
 Chunking preserves section boundaries and PDF page boundaries.
+
+The official evaluation used a 200-word target, 250-word maximum and 30-word overlap. The supplied corpus produced identical chunks under both configurations; this was a chunk comparison, not a question-based evaluation. Existing documents are not automatically re-indexed when the configuration changes.
 
 The configured target does not represent the actual size of every chunk. Short sections produce smaller chunks, while longer sections are divided according to the configured word limits.
 
@@ -457,7 +459,7 @@ Potential extensions include:
 
 - Semantic answer and citation verification.
 - Compound question decomposition.
-- Comparative chunking experiments using 500-word chunks and 80-word overlap.
+- Comparative chunking experiments on longer sections and unseen documents.
 - Improved ambiguity resolution.
 - Retrieval scalability optimisation.
 - Backend modularisation.

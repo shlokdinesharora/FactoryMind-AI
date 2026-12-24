@@ -8,6 +8,8 @@ The final FactoryMind AI implementation was evaluated twice to assess the repeat
 
 Both evaluations used the same application implementation, generation model, embedding model, retrieval configuration and 20-document mixed-format knowledge base containing 137 indexed chunks.
 
+Both recorded evaluations used the original 200-word target, 250-word maximum and 30-word overlap. The later development configuration uses 500/550/80; see `docs/experiments.md` for the chunk comparison.
+
 The same 30 evaluation questions and manual scoring criteria were used.
 
 Evaluation hardware:
